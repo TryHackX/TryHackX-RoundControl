@@ -1,0 +1,6 @@
+# /etc/fail2ban/filter.d/dovecot.local: failed sign-ins as Dovecot 2.4 writes them; dovecot.conf of Fail2Ban 1.1.0 knows
+# only the wording of 2.3. The name typed by the client may contain anything, so the address is the last rip= of the line.
+[Definition]
+
+failregex = %(known/failregex)s
+            ^Login aborted: [^\(]+(?:\((?:size=\d+)?\)[^\(]+)*\(auth failed, \d+ attempts(?: in \d+ secs)?\) \(auth_failed\):(?: user=<<F-USER>.*</F-USER>>,)?(?: method=\S+,)? rip=<HOST>(?:[^>]*(?:, session=<\S+>)?)\s*$

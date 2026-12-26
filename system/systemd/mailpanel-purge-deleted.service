@@ -1,0 +1,16 @@
+# /etc/systemd/system/mailpanel-purge-deleted.service: removes the mailboxes of deleted accounts from the quarantine when
+# their 30 days are over (RETENTION_DAYS in the script). By hand: systemctl start mailpanel-purge-deleted.service
+[Unit]
+Description=RoundControl: remove old mailboxes from the quarantine
+ConditionPathIsDirectory=/var/mail/deleted
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/mailpanel-purge-deleted
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/mail/deleted
+ProtectHome=true
+NoNewPrivileges=true

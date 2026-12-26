@@ -1,0 +1,11 @@
+# /etc/systemd/system/mailpanel-purge-deleted.timer: once a day; a run missed while the server was off follows after the start.
+[Unit]
+Description=RoundControl: remove old mailboxes from the quarantine, daily
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

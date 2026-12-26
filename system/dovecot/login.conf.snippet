@@ -1,0 +1,9 @@
+# /etc/dovecot/conf.d/99-roundcontrol-login.conf: no growing pause after wrong passwords from the same address.
+# Dovecot sees every sign-in of the webmail as coming from this server, so the wrong passwords of one person would make
+# everybody else wait up to 17 seconds. The fixed pause of 2 seconds stays.
+# Only with a working [dovecot] jail in Fail2Ban (filter.d/dovecot.local): it takes over against guessing.
+service anvil {
+  unix_listener anvil-auth-penalty {
+    mode = 0
+  }
+}

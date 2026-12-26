@@ -1,0 +1,29 @@
+# /etc/dovecot/conf.d/99-roundcontrol-postlogin.conf: every IMAP and POP3 session starts through
+# /usr/local/bin/dovecot-postlogin.sh, which stores the address of the sign-in in the panel's database.
+# If dovecot.conf does not include conf.d/*.conf, paste this into it.
+# If the script cannot run, nobody can sign in over IMAP or POP3: after `doveconf -n` and `systemctl restart dovecot`
+# try one sign-in at once. The listeners belong to vmail, the user of the imap and pop3 processes.
+
+service imap-postlogin {
+  executable = script-login /usr/local/bin/dovecot-postlogin.sh
+  unix_listener imap-postlogin {
+    mode = 0600
+    user = vmail
+  }
+  user = dovecot
+}
+service imap {
+  executable = imap imap-postlogin
+}
+
+service pop3-postlogin {
+  executable = script-login /usr/local/bin/dovecot-postlogin.sh
+  unix_listener pop3-postlogin {
+    mode = 0600
+    user = vmail
+  }
+  user = dovecot
+}
+service pop3 {
+  executable = pop3 pop3-postlogin
+}

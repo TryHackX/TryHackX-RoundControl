@@ -1,0 +1,22 @@
+# /etc/systemd/system/mailpanel-tempban-expire.service: the job of every minute. It lifts the timed bans whose time is up,
+# keeps the ban history, cleans old logs once a day and sends the daily list of new accounts.
+# install.sh writes the user of the panel pool and the Roundcube directory in.
+[Unit]
+Description=RoundControl: timed bans, ban history and daily jobs
+After=mariadb.service fail2ban.service
+ConditionPathExists=/var/www/roundcube/app/cli/minute.php
+ConditionPathExists=|/etc/mailpanel/panel.env
+ConditionPathExists=|/var/www/roundcube/.env
+
+[Service]
+Type=oneshot
+User=mailweb
+Group=mailweb
+ExecStart=/usr/bin/php /var/www/roundcube/app/cli/minute.php
+TimeoutStartSec=300
+Nice=5
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+# Without NoNewPrivileges on purpose: a ban is lifted through sudo.
+LogLevelMax=notice

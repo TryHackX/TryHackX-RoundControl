@@ -1,0 +1,69 @@
+# Settings with passwords and keys. Only the examples belong here.
+.env*
+*.env
+!.env.example
+config.inc.php*
+!config.inc.php.example
+*.cnf
+mailpanel-policy.cf
+mysql-virtual-*.cf
+mysql-sender-login-maps.cf
+
+# Keys and certificates
+*.pem
+*.key
+*.private
+*.p12
+*.pfx
+*.ppk
+*.csr
+id_rsa*
+id_ecdsa*
+id_ed25519*
+
+# Database dumps: every .sql file but the ones of the project
+*.sql
+!/sql/*.sql
+!/tests/probki/*.sql
+*dump*.sql
+*backup*.sql
+*.sql.*
+*.dump
+*.sqlite*
+
+# Copies and archives
+*.bak
+*.bak-*
+*.old
+*.orig
+*.save
+*.pre-*
+*~
+*.sw[op]
+*.tar
+*.tar.*
+*.tgz
+*.zip
+/backups/
+
+# Sessions, logs and what a running server or a test leaves behind
+sess_*
+/sessions/
+/logs/
+/temp/
+*.log
+check.json
+/tests/tmp/
+/tests/.tmp/
+mp_test_*
+__pycache__/
+*.pyc
+node_modules/
+/vendor/
+
+# Editors and systems
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

@@ -1,0 +1,45 @@
+#!/bin/bash
+# mailpanel-purge-deleted: removes mailboxes from the quarantine /var/mail/deleted once they were deleted more than
+# RETENTION_DAYS ago. Started daily by mailpanel-purge-deleted.timer.
+# Take the age from the name, <domain>__<user>__<YYYYmmddHHMMSS>[-<number>], never from the date of the directory: a move
+# keeps the date of the last message.
+# RETENTION_DAYS=0 keeps everything; mailpanel-restore-user.sh reads the number from this file.
+# Exit codes: 0 done, 1 something could not be removed or a setting is wrong
+QUARANTINE_DIR="/var/mail/deleted"
+RETENTION_DAYS=30
+
+set -uo pipefail
+
+[ -d "$QUARANTINE_DIR" ] || exit 0
+if [ -L "$QUARANTINE_DIR" ]; then
+    echo "$QUARANTINE_DIR is a symlink - refusing" >&2
+    exit 1
+fi
+[[ "$RETENTION_DAYS" =~ ^[0-9]+$ ]] || { echo "RETENTION_DAYS is not a number" >&2; exit 1; }
+[ "$RETENTION_DAYS" -gt 0 ] || exit 0
+
+CUTOFF=$(date -d "-$RETENTION_DAYS days" +%Y%m%d%H%M%S) || { echo "date -d failed" >&2; exit 1; }
+[[ "$CUTOFF" =~ ^[0-9]{14}$ ]] || { echo "unexpected cutoff '$CUTOFF'" >&2; exit 1; }
+
+STATUS=0
+removed=0
+shopt -s nullglob dotglob
+for entry in "$QUARANTINE_DIR"/*; do
+    name=${entry##*/}
+    if [[ ! "$name" =~ __([0-9]{14})(-[0-9]+)?$ ]]; then
+        echo "kept (no deletion timestamp in the name): $entry"
+        continue
+    fi
+    ts=${BASH_REMATCH[1]}
+    if [[ "$ts" < "$CUTOFF" ]]; then
+        if rm -rf -- "$entry"; then
+            echo "removed: $name (deleted $ts, retention $RETENTION_DAYS days)"
+            removed=$((removed + 1))
+        else
+            echo "could not remove: $entry" >&2
+            STATUS=1
+        fi
+    fi
+done
+echo "mailpanel-purge-deleted: $removed removed (cutoff $CUTOFF)"
+exit "$STATUS"

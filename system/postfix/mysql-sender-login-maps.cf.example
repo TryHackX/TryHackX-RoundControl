@@ -1,0 +1,11 @@
+# /etc/postfix/mysql-sender-login-maps.cf: which signed-in mailbox may use an address as the sender.
+# The answer is the mailbox itself, or every mailbox an alias of that name points to.
+#   chown root:postfix /etc/postfix/mysql-sender-login-maps.cf && chmod 640 /etc/postfix/mysql-sender-login-maps.cf
+#   postmap -q admin@example.org mysql:/etc/postfix/mysql-sender-login-maps.cf
+# user, password, hosts and dbname are the same as in the other /etc/postfix/mysql-virtual-*.cf files.
+# Read by Postfix (smtpd_sender_login_maps) and by mailpanel-from-check.
+user = mailuser
+password = HASLO_MAILUSER
+hosts = 127.0.0.1
+dbname = mailserver
+query = SELECT email FROM virtual_users WHERE email='%s' UNION SELECT destination FROM virtual_aliases WHERE source='%s'

@@ -1,0 +1,18 @@
+# /etc/systemd/system/mailpanel-check.service: looks whether the mail server and its protections really work and sends an
+# e-mail when something breaks. By hand: mailpanel-check
+[Unit]
+Description=RoundControl: check of the mail server
+After=network-online.target mariadb.service postfix.service dovecot.service fail2ban.service apache2.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/mailpanel-check run
+# 1 = something does not work; the e-mail and the panel say what.
+SuccessExitStatus=1
+TimeoutStartSec=300
+Nice=5
+StateDirectory=roundcontrol
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=full

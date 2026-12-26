@@ -1,0 +1,10 @@
+; /etc/mailpanel-policy.cf: settings of the daily sending limit, read by /usr/local/bin/mailpanel-policy-daily.php.
+;   chown root:nogroup /etc/mailpanel-policy.cf && chmod 640 /etc/mailpanel-policy.cf
+; The database account mailpolicy gets its rights from sql/service_grants.sql.
+; The limit counts days by the clock of the database.
+
+dsn = "mysql:host=127.0.0.1;dbname=mailserver;charset=utf8mb4"
+user = mailpolicy
+password = "HASLO_MAILPOLICY"
+
+; notify = 0 sends no e-mail to a sender who has used up the limit (default 1: one e-mail a day)

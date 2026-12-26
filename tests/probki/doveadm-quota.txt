@@ -1,0 +1,2 @@
+Quota name=User quota Type=STORAGE Value=4 Limit=51200 %=0
+Quota name=User quota Type=MESSAGE Value=3 Limit=- %=0

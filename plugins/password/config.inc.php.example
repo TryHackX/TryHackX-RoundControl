@@ -1,0 +1,17 @@
+<?php
+/**
+ * Roundcube's `password` plugin: people change their own mailbox password (Settings, Password).
+ *
+ * Copy to plugins/password/config.inc.php outside the web root, root:<PHP pool user of the panel>, mode 640.
+ * install.sh replaces the placeholder in password_db_dsn with a generated password and keeps it on later runs.
+ * The minimum length comes from the panel (config/panel_config.php). The plugin custom_auth checks the
+ * remaining rules of the panel. The database user `roundcubepw` may change passwords, not read them.
+ */
+$config['password_driver'] = 'sql';
+$config['password_confirm_current'] = true;
+$config['password_minimum_score'] = 0;
+$config['password_force_save'] = true;
+$config['password_algorithm'] = 'sha512-crypt';
+$config['password_algorithm_prefix'] = '';
+$config['password_db_dsn'] = 'mysql://roundcubepw:SILNE_HASLO_POLICY@localhost/mailserver';
+$config['password_query'] = 'UPDATE virtual_users SET password=%P WHERE email=%u';

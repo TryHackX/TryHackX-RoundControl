@@ -1,0 +1,37 @@
+# Postfix settings of the panel: what a signed-in user may send through the ports 587 (submission) and 465 (submissions).
+# Port 25, incoming mail, is not touched. Repeating the commands changes nothing.
+#
+# First: scripts/mailpanel-policy-daily.php in /usr/local/bin and /etc/mailpanel-policy.cf (the daily limit),
+# /etc/postfix/mysql-sender-login-maps.cf (the sender map), mailpanel-from-check.service (the From header).
+#
+#   cp -p /etc/postfix/main.cf /etc/postfix/main.cf.bak && cp -p /etc/postfix/master.cf /etc/postfix/master.cf.bak
+#   postconf -e 'mua_data_restrictions = reject_unauth_pipelining, check_policy_service unix:private/policy-daily'
+#   postconf -e 'mua_sender_restrictions = reject_non_fqdn_sender, reject_authenticated_sender_login_mismatch'
+#   postconf -e 'mua_milters = { inet:127.0.0.1:8892, connect_timeout=5s, command_timeout=10s, content_timeout=30s, default_action=accept }, inet:localhost:8891'
+#   postconf -e 'smtpd_policy_service_default_action = DUNNO'
+#   postconf -M -e 'policy-daily/unix=policy-daily unix - n n - 0 spawn user=nobody argv=/usr/bin/php /usr/local/bin/mailpanel-policy-daily.php'
+#   for s in submission submissions; do
+#     postconf -P -e "$s/inet/smtpd_data_restrictions=\$mua_data_restrictions"
+#     postconf -P -e "$s/inet/smtpd_recipient_limit=50"
+#     postconf -P -e "$s/inet/smtpd_sender_login_maps=mysql:/etc/postfix/mysql-sender-login-maps.cf"
+#     postconf -P -e "$s/inet/smtpd_sender_restrictions=\$mua_sender_restrictions"
+#     postconf -P -e "$s/inet/smtpd_milters=\$mua_milters"
+#   done
+#   postfix check && systemctl reload postfix
+#
+# inet:localhost:8891 is OpenDKIM and stays last, so that only checked mail is signed; leave it out when you have none.
+# smtpd_policy_service_default_action = DUNNO: a broken limit script lets mail through instead of stopping all of it.
+# Roundcube has to send through 587 with a sign-in (smtp_host = 'tls://localhost:587', smtp_user = '%u', smtp_pass = '%p');
+# mail without a sign-in is neither counted nor checked here.
+#
+# The result in /etc/postfix/master.cf:
+
+submission inet n       -       y       -       -       smtpd
+  -o smtpd_data_restrictions=$mua_data_restrictions
+  -o smtpd_recipient_limit=50
+  -o smtpd_sender_login_maps=mysql:/etc/postfix/mysql-sender-login-maps.cf
+  -o smtpd_sender_restrictions=$mua_sender_restrictions
+  -o smtpd_milters=$mua_milters
+
+policy-daily unix -     n       n       -       0       spawn
+  user=nobody argv=/usr/bin/php /usr/local/bin/mailpanel-policy-daily.php

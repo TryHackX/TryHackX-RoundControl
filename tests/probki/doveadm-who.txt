@@ -1,0 +1,2 @@
+username	#	service	(pids)	(ips)
+jan@example.test	4	imap	(7008 7006 7010 7022)	(2001:db8:1::77 127.0.0.1 198.51.100.77)

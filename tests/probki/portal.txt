@@ -1,0 +1,4 @@
+auth-failure ip=203.0.113.7 kind=webmail user=jan%40example.test
+auth-failure ip=2001:db8::7 kind=admin user=admin%40example.test
+auth-failure ip=203.0.113.7 kind=webmail user=x%20ip%3D198.51.100.50%20kind%3Dadmin
+reauth-failure ip=203.0.113.99 kind=admin user=admin%40example.test

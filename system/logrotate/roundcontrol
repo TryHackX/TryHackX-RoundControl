@@ -1,0 +1,11 @@
+# /etc/logrotate.d/roundcontrol: the logs of Roundcube hold e-mail and IP addresses, so they are kept for five weeks at most.
+# Two files for the same log are an error: no other file in /etc/logrotate.d may name this directory.
+@LOG_DIR@/*.log {
+	weekly
+	rotate 4
+	missingok
+	compress
+	delaycompress
+	su @PANEL_USER@ @PANEL_USER@
+	create 0640 @PANEL_USER@ @PANEL_USER@
+}

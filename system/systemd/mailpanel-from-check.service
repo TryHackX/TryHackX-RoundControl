@@ -1,0 +1,53 @@
+# /etc/systemd/system/mailpanel-from-check.service: the From header of mail sent through 587 and 465 has to belong to
+# the signed-in account. Needs the package python3-milter and its own account:
+#   useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin mailfrom
+# While it is stopped, mail goes out unchecked (default_action=accept in master.cf); mailpanel-check watches it.
+[Unit]
+Description=RoundControl: the From header has to belong to the sender
+After=network.target mariadb.service
+Before=postfix.service
+
+[Service]
+Type=exec
+User=mailfrom
+SupplementaryGroups=postfix
+ExecStart=/usr/local/bin/mailpanel-from-check.py
+Restart=always
+RestartSec=2
+TimeoutStopSec=10
+SyslogIdentifier=mailpanel-from-check
+
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=true
+ProtectProc=invisible
+ProcSubset=pid
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+PrivateDevices=true
+PrivateTmp=true
+PrivateUsers=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RemoveIPC=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+IPAddressDeny=any
+IPAddressAllow=localhost
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+UMask=0077
+MemoryMax=256M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target
