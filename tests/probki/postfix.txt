@@ -1,0 +1,11 @@
+connect from unknown[203.0.113.7]
+warning: unknown[203.0.113.7]: SASL PLAIN authentication failed: (reason unavailable), sasl_username=jan@example.test
+disconnect from unknown[203.0.113.7] ehlo=2 starttls=1 auth=0/1 quit=1 commands=4/5
+warning: unknown[203.0.113.7]: SASL LOGIN authentication failed: (reason unavailable), sasl_username=jan@example.test
+warning: unknown[203.0.113.7]: SASL PLAIN authentication failed: (reason unavailable), sasl_username=[198.51.100.50]
+warning: unknown[203.0.113.7]: SASL PLAIN authentication failed: (reason unavailable), sasl_username=x[198.51.100.50]: SASL PLAIN authentication failed
+warning: mail.example.org[203.0.113.7]: SASL PLAIN authentication failed: (reason unavailable), sasl_username=x authentication failed: Connection lost to authentication server
+warning: unknown[2001:db8::7]: SASL PLAIN authentication failed: (reason unavailable), sasl_username=jan@example.test
+warning: unknown[203.0.113.99]: SASL PLAIN authentication failed: Connection lost to authentication server, sasl_username=(unavailable)
+warning: SASL authentication failed; server relay.example.org[198.51.100.25] said: 535 5.7.8 Error: authentication failed: UGFzc3dvcmQ6
+warning: hostname mail.example.org does not resolve to address 203.0.113.99

@@ -1,0 +1,27 @@
+# /etc/fail2ban/jail.d/mailpanel.local: the two jails that hold the bans made in the panel.
+# Nothing here is edited by hand or in the panel, so a new version may replace the file.
+# Both need an empty log file:  touch /var/log/mailpanel-permaban.log /var/log/mailpanel-tempban.log
+
+[panel-permaban]
+enabled = true
+filter = panel-permaban
+backend = polling
+logpath = /var/log/mailpanel-permaban.log
+banaction = nftables-allports
+bantime = -1
+bantime.increment = false
+findtime = 1d
+maxretry = 1000000
+
+# bantime has to stay 90d: Fail2Ban ends every ban of this jail by its current bantime, a shorter one would cut the
+# longer bans. The panel lifts each ban itself when its own time is up (mailpanel-tempban-expire.timer).
+[panel-tempban]
+enabled = true
+filter = panel-tempban
+backend = polling
+logpath = /var/log/mailpanel-tempban.log
+banaction = nftables-allports
+bantime = 90d
+bantime.increment = false
+findtime = 1d
+maxretry = 1000000

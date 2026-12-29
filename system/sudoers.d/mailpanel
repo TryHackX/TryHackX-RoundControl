@@ -1,0 +1,43 @@
+# /etc/sudoers.d/mailpanel: what the panel may run as root, as the user of its PHP pool.
+#
+#   visudo -cf mailpanel
+#   install -o root -g root -m 440 mailpanel /etc/sudoers.d/mailpanel.new
+#   mv /etc/sudoers.d/mailpanel.new /etc/sudoers.d/mailpanel && visudo -c
+# sudo ignores a file name with a dot, so the new file works only after the mv. If `visudo -c` fails, put the previous
+# file back at once: a broken sudoers locks out every user of sudo. Needs sudo 1.9.10 or newer.
+#
+# "" means no arguments at all; ^...$ has to match the whole argument string. Never use * here: it matches spaces too.
+# sudo looks for any rule that fits, so one old rule with * in another file opens everything again;
+# scripts/mailpanel-sudoers-cleanup.sh finds such rules.
+# Two files that define the same alias stop sudo as a whole, hence the names ROUNDCONTROL_...
+
+# The user of the panel's own pool. Never www-data when other sites run as www-data: they could use these rules as well.
+User_Alias ROUNDCONTROL_USER = mailweb
+
+Cmnd_Alias ROUNDCONTROL_F2B = /usr/bin/fail2ban-client ping, \
+    /usr/bin/fail2ban-client status, \
+    /usr/bin/fail2ban-client ^status [A-Za-z0-9][A-Za-z0-9_-]*$, \
+    /usr/bin/fail2ban-client ^set [A-Za-z0-9][A-Za-z0-9_-]* (banip|unbanip) [0-9A-Fa-f.:]+$, \
+    /usr/bin/fail2ban-client ^get [A-Za-z0-9][A-Za-z0-9_-]* banip --with-time$, \
+    /usr/bin/fail2ban-client ^unban [0-9A-Fa-f.:]+$, \
+    /usr/bin/fail2ban-client ^banned( [0-9A-Fa-f.:]+)?$, \
+    /usr/local/sbin/mailpanel-f2b-apply ""
+
+Cmnd_Alias ROUNDCONTROL_POSTFIX = /usr/local/bin/update-postfix-limits.sh "", \
+    /usr/local/bin/update-postfix-limits.sh ^(submission )?[0-9]+ [0-9]+ [0-9]+$
+
+Cmnd_Alias ROUNDCONTROL_MAILBOX = /usr/local/bin/mailpanel-delete-user.sh "", \
+    /usr/local/bin/mailpanel-delete-user.sh ^[a-z0-9]([a-z0-9._+-]+)?@[a-z0-9]([a-z0-9.-]+)?[a-z0-9]$, \
+    /usr/local/bin/mailpanel-restore-user.sh "", \
+    /usr/local/bin/mailpanel-restore-user.sh list, \
+    /usr/local/bin/mailpanel-restore-user.sh ^[a-z0-9]([a-z0-9._+-]+)?@[a-z0-9]([a-z0-9.-]+)?[a-z0-9] [0-9]{14}$
+
+Cmnd_Alias ROUNDCONTROL_DOVECOT = /usr/bin/doveadm ^-f flow quota get -u [A-Za-z0-9][A-Za-z0-9._+-]*@[A-Za-z0-9.-]+$, \
+    /usr/bin/doveadm ^-f tab who [A-Za-z0-9][A-Za-z0-9._+-]*@[A-Za-z0-9.-]+$, \
+    /usr/bin/doveadm ^kick [A-Za-z0-9][A-Za-z0-9._+-]*@[A-Za-z0-9.-]+$, \
+    /usr/bin/doveadm ^auth cache flush [A-Za-z0-9][A-Za-z0-9._+-]*@[A-Za-z0-9.-]+$
+
+Cmnd_Alias ROUNDCONTROL_LOOK = /usr/local/bin/mailpanel-scan.sh ^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{4}-[0-9]{2}-[0-9]{2}( (ssh|dovecot|postfix|portal))?$, \
+    /usr/local/sbin/mailpanel-check run
+
+ROUNDCONTROL_USER ALL=(root) NOPASSWD: ROUNDCONTROL_F2B, ROUNDCONTROL_POSTFIX, ROUNDCONTROL_MAILBOX, ROUNDCONTROL_DOVECOT, ROUNDCONTROL_LOOK

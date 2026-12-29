@@ -1,0 +1,17 @@
+# Text has LF on every system: a carriage return after "#!/bin/bash" stops the script on the server.
+* text=auto eol=lf
+*.sh text eol=lf
+*.php text eol=lf
+*.py text eol=lf
+*.sql text eol=lf
+installer/** text eol=lf
+scripts/** text eol=lf
+system/** text eol=lf
+tests/probki/** text eol=lf
+
+*.woff2 binary
+*.ttf binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary

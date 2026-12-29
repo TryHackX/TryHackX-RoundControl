@@ -1,0 +1,7 @@
+# /etc/dovecot/mysql-mailpanel.cnf: the database account of /usr/local/bin/dovecot-postlogin.sh.
+#   chown dovecot:dovecot /etc/dovecot/mysql-mailpanel.cnf && chmod 400 /etc/dovecot/mysql-mailpanel.cnf
+# mailpostlogin has one right: EXECUTE on the procedure sp_register_login (sql/postlogin_grants.sql).
+[client]
+user=mailpostlogin
+password=HASLO_MAILPOSTLOGIN
+host=localhost

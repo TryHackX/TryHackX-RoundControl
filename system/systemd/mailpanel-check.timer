@@ -1,0 +1,11 @@
+# /etc/systemd/system/mailpanel-check.timer: once a day, after the nightly updates; a missed run follows after the start.
+[Unit]
+Description=RoundControl: check of the mail server, daily
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

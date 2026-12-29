@@ -1,0 +1,67 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Admin;
+
+use App\Support\Database;
+use App\Support\Http;
+use Throwable;
+
+use function App\I18n\t;
+
+final class AdminGuard
+{
+    private const IDLE_SECONDS = 3600;
+    private const MAX_SECONDS = 43200;
+    private const KEYS = ['admin_id', 'admin_username', 'admin_fp', 'admin_login_at', 'admin_last_seen', 'reauth_fail', 'totp_new', 'flash_success', 'flash_error', '_probe'];
+
+    public static function ensure(bool $json = false): void
+    {
+        if (empty($_SESSION['admin_id']) || !self::stillValid()) {
+            self::deny($json);
+        }
+        $_SESSION['admin_last_seen'] = time();
+    }
+
+    private static function stillValid(): bool
+    {
+        $now   = time();
+        $last  = (int) ($_SESSION['admin_last_seen'] ?? $now);
+        $since = (int) ($_SESSION['admin_login_at'] ?? 0);
+
+        if ($now - $last > self::IDLE_SECONDS || $since === 0 || $now - $since > self::MAX_SECONDS) {
+            return false;
+        }
+        $fp = (string) ($_SESSION['admin_fp'] ?? '');
+        if ($fp === '') {
+            return false;
+        }
+        try {
+            $row = (new AdminRepository(Database::pdo()))->findById((int) $_SESSION['admin_id']);
+        } catch (Throwable $e) {
+            return false;
+        }
+        return $row !== null && hash_equals($fp, hash('sha256', (string) $row['pwd_hash']));
+    }
+
+    private static function deny(bool $json): never
+    {
+        $_SESSION = array_diff_key($_SESSION, array_flip(self::KEYS));
+        if ($json) {
+            http_response_code(403);
+            Http::json(['ok' => false, 'auth' => true, 'error' => t('guard.session_expired')]);
+        }
+        header('Location: ../portal.php');
+        exit;
+    }
+
+    public static function id(): int
+    {
+        return (int) ($_SESSION['admin_id'] ?? 0);
+    }
+
+    public static function username(): string
+    {
+        return (string) ($_SESSION['admin_username'] ?? '');
+    }
+}

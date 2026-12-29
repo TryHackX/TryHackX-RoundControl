@@ -1,0 +1,48 @@
+# /etc/dovecot/conf.d/99-roundcontrol-sieve.conf: filters and absence replies, set by each user in the webmail (Roundcube
+# plugin managesieve) and carried out by the server when a message arrives. Needs dovecot-sieve and dovecot-managesieved.
+#
+# The rules live in the directory sieve inside the mailbox directory of the user, so they move to the quarantine and back
+# with the mailbox. Maildir++ takes only names with a dot at the start for folders; keep the dot out of both paths.
+protocols {
+  sieve = yes
+}
+
+protocol lmtp {
+  mail_plugins {
+    sieve = yes
+  }
+  mail_volatile_path = ~/sieve.locks
+}
+protocol lda {
+  mail_plugins {
+    sieve = yes
+  }
+  mail_volatile_path = ~/sieve.locks
+}
+
+sieve_script personal {
+  driver = file
+  path = ~/sieve
+  active_path = ~/sieve.active
+}
+
+# Nothing may leave the server on its own but absence replies: no forwarding, no notifications, no refusals sent back to
+# addresses that are mostly forged.
+sieve_max_redirects = 0
+sieve_extensions {
+  enotify = no
+  reject = no
+  ereject = no
+}
+sieve_vacation_min_period = 1d
+sieve_vacation_default_period = 7d
+sieve_quota_script_count = 20
+sieve_quota_storage_size = 1M
+
+# Only the webmail on this server signs in here.
+service managesieve-login {
+  inet_listener sieve {
+    listen = 127.0.0.1
+    port = 4190
+  }
+}

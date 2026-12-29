@@ -1,0 +1,16 @@
+{
+    "name": "tryhackx/custom_auth",
+    "type": "roundcube-plugin",
+    "description": "TryHackX RoundControl: sign-in through the portal and one set of password rules",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "TryHackX",
+            "email": "contact@tryhackx.org"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "roundcube/plugin-installer": ">=0.3.1"
+    }
+}

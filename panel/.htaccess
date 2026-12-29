@@ -1,0 +1,6 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+</IfModule>
+<IfModule mod_autoindex.c>
+Options -Indexes
+</IfModule>

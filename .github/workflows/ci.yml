@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  # Branches are tested through their pull request; main and the release tags on push.
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+# A newer commit on the same pull request makes the older run pointless. Runs for main and tags
+# always finish, so a release commit is never left without a verdict.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# .github/annotate.sh prints the output and turns every failure into an annotation, which anyone can read; the job log
+# needs a signed-in user.
+jobs:
+  static:
+    name: Shell scripts, sudo rules, JavaScript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # ShellCheck ships with the runner image. Warnings and errors fail the job; style notes do not.
+      - name: ShellCheck
+        run: |
+          shellcheck --version
+          shellcheck -x -a -S warning install.sh
+          shellcheck -S warning scripts/*.sh scripts/mailpanel-purge-deleted tests/server/*.sh .github/annotate.sh
+
+      - name: sudo rules
+        run: bash .github/annotate.sh "visudo" visudo -cf system/sudoers.d/mailpanel
+
+      # Node ships with the runner image too; the test files are ES modules (Node 22.7 or newer).
+      - name: JavaScript
+        run: |
+          shopt -s nullglob globstar
+          node --version
+          for file in assets/**/*.js; do
+            type=commonjs
+            if grep -qE '^(import|export)\b' "$file"; then type=module; fi
+            bash .github/annotate.sh "$file" node "--input-type=$type" --check < "$file"
+          done
+          files=(tests/js/*.test.mjs)
+          if [ "${#files[@]}" -gt 0 ]; then
+            bash .github/annotate.sh "tests/js" node --test --test-reporter=tap "${files[@]}"
+          fi
+
+  # A new mail server from nothing: packages, Roundcube from its official archive, one run of install.sh, then a person with
+  # a mailbox and an administrator use it; install.sh once more and undo.sh. Real Postfix, Dovecot, Fail2Ban and systemd.
+  server:
+    name: Whole mail server on a clean Debian 13
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install, use, install again, take back
+        run: bash .github/annotate.sh "clean Debian 13" bash tests/server/docker.sh
+
+  tests:
+    name: Tests (PHP ${{ matrix.php }}, MariaDB ${{ matrix.mariadb }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.1: the declared minimum, with the oldest MariaDB LTS covered. 8.4 + 11.8: what Debian 13 ships.
+        # 8.6 + 11.8: what production runs.
+        include:
+          - php: '8.1'
+            mariadb: '11.4'
+          - php: '8.4'
+            mariadb: '11.8'
+          - php: '8.6'
+            mariadb: '11.8'
+
+    services:
+      database:
+        image: mariadb:${{ matrix.mariadb }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+
+    env:
+      MP_TEST_DB_DSN: mysql:host=127.0.0.1;port=3306
+      MP_TEST_DB_USER: root
+      MP_TEST_DB_PASS: root
+      # The database sees the runner through the container network, not as localhost: the suites
+      # create their scratch accounts for any host, and a missing database fails instead of skipping.
+      MP_TEST_DB_ACCOUNT_HOST: '%'
+      MP_TEST_REQUIRE_DB: '1'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 2.41.0 is the first release that installs the stable PHP 8.6; older ones give a nightly build.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_mysql, curl, intl, openssl, posix, simplexml, sodium
+          ini-values: error_reporting=-1, display_errors=On
+          coverage: none
+          tools: none
+        env:
+          fail-fast: true
+
+      - name: Wait for MariaDB
+        run: |
+          for attempt in {1..60}; do
+            if php -r 'new PDO(getenv("MP_TEST_DB_DSN"), "root", "root", [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);' 2>/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "MariaDB did not become ready" >&2
+          exit 1
+
+      - name: Every suite
+        run: bash .github/annotate.sh tests php tests/run.php
+
+      # The Fail2Ban root helper insists on a root-owned jail.local, the scratch one included.
+      - name: Scripts and installers as root
+        run: sudo env "PATH=$PATH" bash .github/annotate.sh "tests as root" "$(command -v php)" tests/run.php scripts

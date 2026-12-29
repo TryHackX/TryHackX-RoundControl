@@ -1,0 +1,59 @@
+# /etc/fail2ban/jail.local: the file behind the Fail2Ban tab of the panel. root:root 644.
+#
+# The tab changes only the values of these options, and only in lines that are here:
+#   [DEFAULT]  ignoreip, bantime, findtime, maxretry, bantime.increment, bantime.factor, bantime.maxtime
+#   [mailpanel-portal] [dovecot] [postfix-sasl] [recidive]  enabled, findtime, maxretry, bantime
+# Accepted values: maxretry 1 to 100; times from 60 seconds to 365 days (600, 10m, 1h30m, 1w), bantime also -1 (for good);
+# bantime.factor 1 to 10; in ignoreip addresses, networks no broader than /8 (IPv6: /32) and host names.
+# Everything else is edited by hand, one "option = value" in a line. An editor that puts a new file in place of this one
+# (vim, sed -i, mv) cuts the panel off until PHP-FPM is restarted: systemctl restart php8.4-fpm (your version).
+# The jails for bans made in the panel are in jail.d/mailpanel.local.
+
+[DEFAULT]
+# Every jail inherits these, sshd included. Add your own fixed address, so that a few typos never lock you out.
+ignoreip = 127.0.0.1/8 ::1
+bantime = 1h
+findtime = 10m
+maxretry = 5
+# a repeat offender is banned longer each time, at most for bantime.maxtime
+bantime.increment = true
+bantime.factor = 1.5
+bantime.maxtime = 1w
+
+# Wrong passwords on the sign-in page of the webmail and the panel. The portal writes them to the journal itself:
+#   journalctl -t mailpanel
+[mailpanel-portal]
+enabled = true
+filter = mailpanel-portal
+backend = systemd
+port = http,https
+findtime = 10m
+maxretry = 10
+bantime = 1h
+
+# Wrong passwords of mail programs over IMAP and POP3. Dovecot writes one line for a whole connection, so this counts
+# connections. filter.d/dovecot.local adds the wording of Dovecot 2.4.
+[dovecot]
+enabled = true
+backend = @MAIL_BACKEND@
+findtime = 10m
+maxretry = 5
+bantime = 1h
+
+# Wrong passwords of mail programs that send mail (SMTP).
+[postfix-sasl]
+enabled = true
+backend = @MAIL_BACKEND@
+journalmatch = _SYSTEMD_UNIT=postfix.service + _SYSTEMD_UNIT=postfix@-.service
+findtime = 10m
+maxretry = 5
+bantime = 1h
+
+# Addresses banned again and again, by any jail.
+[recidive]
+enabled = true
+backend = polling
+logpath = /var/log/fail2ban.log
+findtime = 1d
+maxretry = 5
+bantime = 1w

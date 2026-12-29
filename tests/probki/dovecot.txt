@@ -1,0 +1,13 @@
+imap-login: Login aborted: Logged out (auth failed, 1 attempts in 2 secs) (auth_failed): user=<jan@example.test>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS, session=<sfUNL2djz5rLAHEH>
+imap-login: Login aborted: Logged out (auth failed, 3 attempts in 6 secs) (auth_failed): user=<jan@example.test>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS, session=<FgEqL2djFZPLAHEH>
+imap-login: Login aborted: Connection closed (auth failed, 1 attempts in 2 secs) (auth_failed): user=<jan@example.test>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS: Connection closed, session=<0V6FL2dj7dDLAHEH>
+imap-login: Login aborted: Connection closed: read(size=384) failed: Connection reset by peer (auth failed, 1 attempts in 2 secs) (auth_failed): user=<jan@example.test>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS: read(size=384) failed: Connection reset by peer, session=<r++jL2djbafLAHEH>
+imap-login: Login aborted: Inactivity (auth failed, 1 attempts in 180 secs) (auth_failed): user=<jan@example.test>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS, session=<pGcyOWdjJdjLAHEH>
+imap-login: Login aborted: Logged out (auth failed, 1 attempts in 2 secs) (auth_failed): user=<a, rip=198.51.100.50, lip=1.1.1.1>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS, session=<Pf3gL2djh97LAHEH>
+imap-login: Login aborted: Logged out (auth failed, 1 attempts in 6 secs) (auth_failed): user=<x>, rip=198.51.100.50, lip=1.1.1.1, session=<q>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS, session=<rpD/L2dj5azLAHEH>
+imap-login: Login aborted: Logged out (auth failed, 1 attempts in 10 secs) (auth_failed): user=<x (auth failed, 1 attempts in 2 secs) (auth_failed): rip=198.51.100.50>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS, session=<eP9fMGdjZd/LAHEH>
+imap-login: Login aborted: Logged out (auth failed, 1 attempts in 17 secs) (auth_failed): user=<rip=198.51.100.50>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS, session=<8t71MGdjX4TLAHEH>
+imap-login: Login aborted: Logged out (auth failed, 1 attempts in 2 secs) (auth_failed): user=<jan@example.test>, method=PLAIN, rip=2001:db8::7, lip=2001:db8::1, TLS, session=<8Vv+MWdjbaMgAQ24AAAAAAAAAAAAAAAH>
+imap-login: Login aborted: Connection closed (no auth attempts in 0 secs) (no_auth_attempts): user=<>, rip=203.0.113.99, lip=192.0.2.1, TLS: Connection closed, session=<w8AcMmdjZ6bLAHEH>
+pop3-login: Login aborted: Logged out (auth failed, 1 attempts in 17 secs) (auth_failed): user=<jan@example.test>, method=PLAIN, rip=203.0.113.7, lip=192.0.2.1, TLS, session=<S4khMmdj1YHLAHEH>
+imap-login: Logged in: user=<jan@example.test>, method=PLAIN, rip=203.0.113.99, lip=192.0.2.1, mpid=7006, TLS, session=<kGcyOWdjKdjLAHEH>
